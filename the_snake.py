@@ -1,6 +1,7 @@
-from random import choice, randint
-
 import pygame
+
+from random import choice, randint
+from typing import Tuple
 
 # Константы для размеров поля и сетки:
 SCREEN_WIDTH, SCREEN_HEIGHT = 640, 480
@@ -33,30 +34,162 @@ SPEED = 20
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32)
 
 # Заголовок окна игрового поля:
-pygame.display.set_caption('Змейка')
+pygame.display.set_caption("Змейка")
 
 # Настройка времени:
 clock = pygame.time.Clock()
 
 
 # Тут опишите все классы игры.
-...
+class GameObject:
+    def __init__(self, position=None, body_color=None) -> None:
+        """
+        Инициализация объекта игры.
+        Позиция объекта на экране.
+        Цвет объекта.
+        """
+        self.position = (
+            position
+            if position is not None
+            else (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
+        )
+        self.body_color = body_color
+
+    def draw(self):
+        """
+        Отрисовка на экране.
+        """
+        raise NotImplementedError
+
+
+class Apple(GameObject):
+    def __init__(self):
+        """
+        Установка случайной позиции и цвета.
+        """
+        super().__init__(body_color=APPLE_COLOR)
+        self.position = self.randomize_position()
+
+    def draw(self):
+        """
+        Отрисовка яблока на экране.
+        """
+        rect = pygame.Rect(self.position, (GRID_SIZE, GRID_SIZE))
+        pygame.draw.rect(screen, self.body_color, rect)
+        pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
+
+    def randomize_position(self) -> Tuple[int, int]:
+        """
+        Случайное положение яблока
+        """
+        return (
+            randint(0, GRID_WIDTH - 1) * GRID_SIZE,
+            randint(0, GRID_HEIGHT - 1) * GRID_SIZE,
+        )
+
+
+class Snake(GameObject):
+    def __init__(self):
+        super().__init__(body_color=SNAKE_COLOR)
+        self.length = 1
+        self.positions = [self.position]
+        self.direction = RIGHT
+        self.next_direction = None
+        self.last = None
+
+    def update_direction(self):
+        """
+        Обновление направления движения.
+        """
+        if self.next_direction:
+            self.direction = self.next_direction
+            self.next_direction = None
+
+    def move(self):
+        
+        current_position = self.positions[0]
+        x, y = self.direction
+        new_position = (
+            (current_position[0] + (x * GRID_SIZE)) % SCREEN_WIDTH,
+            (current_position[1] + (y * GRID_SIZE)) % SCREEN_HEIGHT,
+        )
+        if len(self.positions) > 2 and new_position in self.positions[2:]:
+            self.reset()
+        else:
+            self.positions.insert(0, new_position)
+            if len(self.positions) > self.length:
+                self.last = self.positions.pop()
+
+    def draw(self):
+        """
+        Отрисовка змейки на экране.
+        """
+        for position in self.positions:
+            rect = pygame.Rect(position, (GRID_SIZE, GRID_SIZE))
+            pygame.draw.rect(screen, self.body_color, rect)
+            pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
+
+        if self.last:
+            last_rect = pygame.Rect(self.last, (GRID_SIZE, GRID_SIZE))
+            pygame.draw.rect(screen, BOARD_BACKGROUND_COLOR, last_rect)
+
+    def get_head_position(self) -> Tuple[int, int]:
+        return self.positions[0]
+
+    def reset(self):
+        """
+        Столкновении с собой.
+        """
+        self.length = 1
+        self.positions = [((SCREEN_WIDTH // 2), (SCREEN_HEIGHT // 2))]
+        self.direction = RIGHT
+        self.next_direction = None
+
+
+def handle_keys(snake):
+    
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            raise SystemExit
+        elif event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_UP and snake.direction != DOWN:
+                snake.next_direction = UP
+            elif event.key == pygame.K_DOWN and snake.direction != UP:
+                snake.next_direction = DOWN
+            elif event.key == pygame.K_LEFT and snake.direction != RIGHT:
+                snake.next_direction = LEFT
+            elif event.key == pygame.K_RIGHT and snake.direction != LEFT:
+                snake.next_direction = RIGHT
 
 
 def main():
     # Инициализация PyGame:
     pygame.init()
     # Тут нужно создать экземпляры классов.
-    ...
+    apple = Apple()
+    snake = Snake()
 
-    # while True:
-    #     clock.tick(SPEED)
+    while True:
+        clock.tick(SPEED)
+        screen.fill(BOARD_BACKGROUND_COLOR)
+        handle_keys(snake)
+        snake.update_direction()
+        snake.move()
+
+        if snake.get_head_position() == apple.position:
+            snake.length += 1
+            apple.position = apple.randomize_position()
+
+        apple.draw()
+        snake.draw()
+        pygame.display.update()
 
         # Тут опишите основную логику игры.
         # ...
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
 
 
