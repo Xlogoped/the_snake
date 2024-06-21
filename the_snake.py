@@ -1,6 +1,5 @@
 import pygame
-
-from random import choice, randint
+from random import randint
 from typing import Tuple
 
 # Константы для размеров поля и сетки:
@@ -42,11 +41,16 @@ clock = pygame.time.Clock()
 
 # Тут опишите все классы игры.
 class GameObject:
+    """Base class for game objects."""
+
     def __init__(self, position=None, body_color=None) -> None:
         """
-        Инициализация объекта игры.
-        Позиция объекта на экране.
-        Цвет объекта.
+        Initialize the game object.
+
+        position: Tuple[int, int], optional
+            Position of the object on the screen.
+        body_color: Tuple[int, int, int], optional
+            Color of the object.
         """
         self.position = (
             position
@@ -56,23 +60,23 @@ class GameObject:
         self.body_color = body_color
 
     def draw(self):
-        """
-        Отрисовка на экране.
-        """
+        """Draw the object on the screen."""
         raise NotImplementedError
 
 
 class Apple(GameObject):
+    """Class representing the apple."""
+
     def __init__(self):
         """
-        Установка случайной позиции и цвета.
+        Initialize the apple with a random position and color.
         """
         super().__init__(body_color=APPLE_COLOR)
         self.position = self.randomize_position()
 
     def draw(self):
         """
-        Отрисовка яблока на экране.
+        Draw the apple on the screen.
         """
         rect = pygame.Rect(self.position, (GRID_SIZE, GRID_SIZE))
         pygame.draw.rect(screen, self.body_color, rect)
@@ -80,7 +84,10 @@ class Apple(GameObject):
 
     def randomize_position(self) -> Tuple[int, int]:
         """
-        Случайное положение яблока
+        Randomize the position of the apple.
+
+        Returns:
+            Tuple[int, int]: The new random position of the apple.
         """
         return (
             randint(0, GRID_WIDTH - 1) * GRID_SIZE,
@@ -89,7 +96,12 @@ class Apple(GameObject):
 
 
 class Snake(GameObject):
+    """Class representing the snake."""
+
     def __init__(self):
+        """
+        Initialize the snake with default values.
+        """
         super().__init__(body_color=SNAKE_COLOR)
         self.length = 1
         self.positions = [self.position]
@@ -99,14 +111,16 @@ class Snake(GameObject):
 
     def update_direction(self):
         """
-        Обновление направления движения.
+        Update the direction of the snake's movement.
         """
         if self.next_direction:
             self.direction = self.next_direction
             self.next_direction = None
 
     def move(self):
-        
+        """
+        Move the snake and check for collisions.
+        """
         current_position = self.positions[0]
         x, y = self.direction
         new_position = (
@@ -122,7 +136,7 @@ class Snake(GameObject):
 
     def draw(self):
         """
-        Отрисовка змейки на экране.
+        Draw the snake on the screen.
         """
         for position in self.positions:
             rect = pygame.Rect(position, (GRID_SIZE, GRID_SIZE))
@@ -134,11 +148,17 @@ class Snake(GameObject):
             pygame.draw.rect(screen, BOARD_BACKGROUND_COLOR, last_rect)
 
     def get_head_position(self) -> Tuple[int, int]:
+        """
+        Get the position of the snake's head.
+
+        Returns:
+            Tuple[int, int]: The position of the snake's head.
+        """
         return self.positions[0]
 
     def reset(self):
         """
-        Столкновении с собой.
+        Reset the snake to the initial state.
         """
         self.length = 1
         self.positions = [((SCREEN_WIDTH // 2), (SCREEN_HEIGHT // 2))]
@@ -147,7 +167,12 @@ class Snake(GameObject):
 
 
 def handle_keys(snake):
-    
+    """
+    Handle key presses to control the snake.
+
+    Parameters:
+        snake (Snake): The snake object to control.
+    """
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
@@ -164,9 +189,12 @@ def handle_keys(snake):
 
 
 def main():
+    """
+    Main function to run the game.
+    """
     # Инициализация PyGame:
     pygame.init()
-    # Тут нужно создать экземпляры классов.
+    # Создание экземпляров классов.
     apple = Apple()
     snake = Snake()
 
@@ -185,8 +213,7 @@ def main():
         snake.draw()
         pygame.display.update()
 
-        # Тут опишите основную логику игры.
-        # ...
+        # Основная логика игры.
 
 
 if __name__ == "__main__":
