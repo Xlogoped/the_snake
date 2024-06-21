@@ -46,7 +46,6 @@ class GameObject:
     def __init__(self, position=None, body_color=None) -> None:
         """
         Инициализация игрового объекта.
-        
         position: Tuple[int, int], optional
             Позиция объекта на экране.
         body_color: Tuple[int, int, int], optional
@@ -81,7 +80,6 @@ class Apple(GameObject):
     def randomize_position(self) -> Tuple[int, int]:
         """
         Установка случайного положения яблока.
-        
         Returns:
             Tuple[int, int]: Новое случайное положение яблока.
         """
@@ -138,9 +136,9 @@ class Snake(GameObject):
     def get_head_position(self) -> Tuple[int, int]:
         """
         Получение позиции головы змейки.
-        
+
         Returns:
-            Tuple[int, int]: Позиция головы змейки.
+        Tuple[int, int]: Позиция головы змейки.
         """
         return self.positions[0]
 
@@ -155,9 +153,9 @@ class Snake(GameObject):
 def handle_keys(snake):
     """
     Обработка нажатий клавиш для управления змейкой.
-    
+
     Parameters:
-        snake (Snake): Объект змейки для управления.
+    snake (Snake): Объект змейки для управления.
     """
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -202,7 +200,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-
