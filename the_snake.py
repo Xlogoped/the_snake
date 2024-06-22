@@ -1,6 +1,6 @@
 import pygame
 from random import randint
-from typing import Tuple
+from typing import Tuple, List
 
 # Константы для размеров поля и сетки:
 SCREEN_WIDTH, SCREEN_HEIGHT = 640, 480
@@ -39,13 +39,13 @@ pygame.display.set_caption("Змейка")
 clock = pygame.time.Clock()
 
 
-# Тут опишите все классы игры.
 class GameObject:
     """Базовый класс для игровых объектов."""
 
     def __init__(self, position=None, body_color=None) -> None:
         """
         Инициализация игрового объекта.
+
         position: Tuple[int, int], optional
             Позиция объекта на экране.
         body_color: Tuple[int, int, int], optional
@@ -69,7 +69,7 @@ class Apple(GameObject):
     def __init__(self):
         """Инициализация яблока со случайной позицией и цветом."""
         super().__init__(body_color=APPLE_COLOR)
-        self.position = self.randomize_position()
+        self.position = self.randomize_position([])
 
     def draw(self):
         """Отрисовка яблока на экране."""
@@ -77,16 +77,27 @@ class Apple(GameObject):
         pygame.draw.rect(screen, self.body_color, rect)
         pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
 
-    def randomize_position(self) -> Tuple[int, int]:
+    def randomize_position(
+        self, snake_positions: List[Tuple[int, int]]
+    ) -> Tuple[int, int]:
         """
-        Установка случайного положения яблока.
+        Установка случайного положения яблока,
+        не совпадающего с позицией змейки.
+
+        Parameters:
+            snake_positions: List[Tuple[int, int]]
+                Список позиций, занятых змейкой.
+
         Returns:
             Tuple[int, int]: Новое случайное положение яблока.
         """
-        return (
-            randint(0, GRID_WIDTH - 1) * GRID_SIZE,
-            randint(0, GRID_HEIGHT - 1) * GRID_SIZE,
-        )
+        while True:
+            position = (
+                randint(0, GRID_WIDTH - 1) * GRID_SIZE,
+                randint(0, GRID_HEIGHT - 1) * GRID_SIZE,
+            )
+            if position not in snake_positions:
+                return position
 
 
 class Snake(GameObject):
@@ -109,7 +120,7 @@ class Snake(GameObject):
 
     def move(self):
         """Движение змейки и проверка на столкновения."""
-        current_position = self.positions[0]
+        current_position = self.get_head_position()
         x, y = self.direction
         new_position = (
             (current_position[0] + (x * GRID_SIZE)) % SCREEN_WIDTH,
@@ -189,7 +200,7 @@ def main():
 
         if snake.get_head_position() == apple.position:
             snake.length += 1
-            apple.position = apple.randomize_position()
+            apple.position = apple.randomize_position(snake.positions)
 
         apple.draw()
         snake.draw()
